@@ -1,7 +1,9 @@
+import os
+
 from flask import Flask
 from flask_cors import CORS
 
-from extensions import db, jwt, api
+from extensions import api, db, jwt
 
 
 def create_app():
@@ -15,17 +17,17 @@ def create_app():
     jwt.init_app(app)
     api.init_app(app)
 
+    from routes.admin_routes import admin_ns
     from routes.auth_routes import auth_ns
-    from routes.product_routes import product_ns
     from routes.cart_routes import cart_ns
     from routes.order_routes import order_ns
-    from routes.admin_routes import admin_ns
+    from routes.product_routes import product_ns
 
-    api.add_namespace(auth_ns, path='/auth')
-    api.add_namespace(product_ns, path='/products')
-    api.add_namespace(cart_ns, path='/cart')
-    api.add_namespace(order_ns, path='/orders')
-    api.add_namespace(admin_ns, path='/admin')
+    api.add_namespace(auth_ns, path="/auth")
+    api.add_namespace(product_ns, path="/products")
+    api.add_namespace(cart_ns, path="/cart")
+    api.add_namespace(order_ns, path="/orders")
+    api.add_namespace(admin_ns, path="/admin")
 
     with app.app_context():
         db.create_all()
@@ -35,4 +37,5 @@ def create_app():
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
